@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yangi yil tabriknomasi 2027</title>
+<meta name="claude:search" content="O‘zbekcha interaktiv yangi yil tabriknomasi. Konvert ochiladi, xat chiqadi, bayram kuyi yangraydi, qor yog‘adi va mushaklar otiladi.">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:#10244a;color:#fff6e0;font:17px/1.75 Lora,Georgia,serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 90px;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+h1{font:400 clamp(2.4rem,10vw,4.2rem)/1.15 'Marck Script',cursive;color:#ffd772;margin-bottom:28px}
+#env{position:relative;width:min(340px,90vw);aspect-ratio:3/2;border:0;background:#c8313f;border-radius:6px;cursor:pointer;box-shadow:0 20px 50px #0007;animation:sway 3s ease-in-out infinite}
+#env::before{content:"";position:absolute;inset:0;background:#a92633;clip-path:polygon(0 0,100% 0,50% 58%)}
+#env span{position:absolute;left:50%;top:56%;translate:-50% -50%;width:68px;height:68px;border-radius:50%;background:#ffd772;color:#8a1824;font-size:34px;line-height:68px}
+@keyframes sway{50%{transform:rotate(2deg) translateY(-6px)}}
+#hint{margin-top:22px}
+#letter{display:none;max-width:560px;width:100%;background:#fff8e8;color:#2b2118;text-align:left;padding:34px 26px;border-radius:4px;border-top:10px solid #c8313f;box-shadow:0 20px 60px #0008;animation:up .9s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(60px) scale(.94)}}
+#letter p{margin-bottom:14px}
+#letter .sign{font:1.6rem 'Marck Script',cursive;text-align:right;color:#a92633}
+.bar{display:none;position:fixed;bottom:0;left:0;right:0;justify-content:center;gap:12px;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));z-index:3}
+.bar button{font:600 15px Lora,serif;padding:10px 18px;border:0;border-radius:99px;background:#ffd772;color:#10244a;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.open h1{margin-bottom:18px}
+.open #env,.open #hint{display:none}
+.open #letter{display:block}.open .bar{display:flex}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<h1>Yangi yil muborak! 2027</h1>
+<button id="env" aria-label="Xatni ochish"><span>❄</span></button>
+<p id="hint">Sizga xat keldi. Ochish uchun konvertni bosing.</p>
+
+<article id="letter">
+<p><b>Assalomu alaykum, qadrli inson!</b></p>
+<p>Yana bir yil o‘z nihoyasiga yetdi. U kimgadir quvonch, kimgadir sinov, kimgadir esa yangi saboqlar olib keldi. Qanday o‘tgan bo‘lmasin, siz shu kungacha yetib keldingiz va buning o‘zi qadrlashga arziydi.</p>
+<p>Yangi yilda sizga eng avvalo sihat-salomatlik va xotirjamlik tilayman. Yaqinlaringiz doim yoningizda bo‘lsin, uyingizdan kulgi va mehr arimasin.</p>
+<p>Ko‘nglingizdagi ezgu niyatlar ro‘yobga chiqsin. Boshlagan ishlaringizga baraka, qiyin kunlaringizga sabr, har bir harakatingizga omad yor bo‘lsin.</p>
+<p>O‘tgan yilning xafagarchiliklari ortda qolsin. Yangi yil sizga samimiy insonlar, yaxshi xabarlar va eslaganda jilmayadigan kunlar sovg‘a qilsin.</p>
+<p>Baxtli bo‘ling. Siz bunga loyiqsiz!</p>
+<p class="sign">Samimiy tilaklar bilan,<br>Feruz</p>
+</article>
+
+<div class="bar">
+<button id="mute">Musiqani to‘xtatish</button>
+<button id="boom">Mushak otish</button>
+</div>
+
+<script>
+let ac,timer,playing=false,gain;
+// Jingle Bells naqorati: [nota chastotasi, davomiyligi]
+const E=659.3,G=784,C=523.3,D=587.3,F=698.5;
+const song=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
+[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2],
+[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
+[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[G,1],[G,1],[F,1],[D,1],[C,4]];
+function tone(f,t,len,v){
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(gain);o.start(t);o.stop(t+len);
+}
+function play(){
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  ac.resume();
+  gain=ac.createGain();gain.connect(ac.destination);
+  let t=ac.currentTime+.1;
+  for(const [f,d] of song){const len=d*.24;tone(f,t,len+.3,.18);tone(f*2,t,.2,.05);t+=len;}
+  timer=setTimeout(play,(t-ac.currentTime+.8)*1000);
+  playing=true;mute.textContent='Musiqani to‘xtatish';
+}
+function stop(){clearTimeout(timer);gain.disconnect();playing=false;mute.textContent='Musiqani yoqish';}
+
+const cv=document.getElementById('sky'),x=cv.getContext('2d');
+let W,H,sparks=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+size();addEventListener('resize',size);
+const snow=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.5+1}));
+function firework(){
+  const cx=W*(.15+Math.random()*.7),cy=H*(.1+Math.random()*.4),h=Math.random()*360;
+  for(let i=0;i<60;i++){const a=i/60*6.283,s=1+Math.random()*3;
+    sparks.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h});}
+}
+(function draw(){
+  x.clearRect(0,0,W,H);
+  x.fillStyle='#ffffffb0';
+  for(const f of snow){f.y+=f.r*.35;f.x+=Math.sin(f.y/40)*.4;if(f.y>H)f.y=-5;
+    x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();}
+  sparks=sparks.filter(p=>p.l>0);
+  for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.l-=.013;
+    x.fillStyle=`hsl(${p.h} 100% 65% / ${p.l})`;x.fillRect(p.x,p.y,3,3);}
+  requestAnimationFrame(draw);
+})();
+
+env.onclick=()=>{document.body.classList.add('open');play();[0,400,800].forEach(d=>setTimeout(firework,d));};
+mute.onclick=()=>playing?stop():play();
+boom.onclick=firework;
+</script>
+</body>
+</html>
